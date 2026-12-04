@@ -81,11 +81,11 @@ The root-level `render.yaml` is a Render Blueprint. It configures one Node web s
 1. Push this repository, including `render.yaml`, to GitHub.
 2. In Render, choose **New → Blueprint**, connect `goutham27072006-oss/smartphone--competitor-analysis`, and deploy the Blueprint from the repository's `main` branch. Review the services and plans shown by Render before confirming; Render plan availability and pricing can change.
 3. Wait for the PostgreSQL instance and web service to become available. The Blueprint wires the database connection automatically. If your Render dashboard reports a database connection setting as missing, set the web service's `DATABASE_URL` to the database's **internal** connection string using Render's environment-variable UI—never commit it.
-4. Initialize the hosted database and import the dataset as described below. Once schema and data are ready, open the web service URL shown in Render. The root URL serves the dashboard; `/api/health` is the health-check endpoint.
+4. On startup, the service applies `database/schema.sql` to create any missing tables and indexes. Import the dataset as described below; the service does not seed or substitute data. Once the import is complete, open the web service URL shown in Render. The root URL serves the dashboard; `/api/health` is the health-check endpoint.
 
-### Render database initialization and CSV import
+### Render database CSV import
 
-The Blueprint creates an empty database; it does not automatically run SQL migrations or import the CSV. After the Render database is ready, copy its **external** database URL from the Render database page (use it only in your shell, not source files) and run these commands from the repository root. Replace the prompt value with that URL; do not paste it into chat or commit it:
+The Blueprint creates an empty database. After the Render database is ready, copy its **external** database URL from the Render database page (use it only in your shell, not source files) and run these commands from the repository root. The schema command is optional because the service applies the schema on startup; it is safe to rerun. Replace the prompt value with the database URL; do not paste it into chat or commit it:
 
 ```bash
 export DATABASE_URL='paste-your-render-external-database-url-here'

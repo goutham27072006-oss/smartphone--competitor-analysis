@@ -1,4 +1,5 @@
 const path = require("node:path");
+const fs = require("node:fs");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 const express = require("express");
 const { Pool } = require("pg");
@@ -17,18 +18,25 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  // Render PostgreSQL accepts TLS connections. Local PostgreSQL can use its normal local configuration.
   ...(process.env.NODE_ENV === "production"
     ? { ssl: { rejectUnauthorized: false } }
     : {}),
 });
 
 pool.on("error", (error) => {
-  console.error("Unexpected PostgreSQL pool error:", error);
+  logDatabaseError("Unexpected PostgreSQL pool error", error);
 });
 
+function logDatabaseError(operation, error) {
+  const code = typeof error?.code === "string" ? error.code : "UNKNOWN";
+  const message = typeof error?.message === "string"
+    ? error.message.replace(/((?:postgres|postgresql):\/\/)[^\s"'@]+@/gi, "$1[REDACTED]@")
+    : "Unknown database error";
+  console.error(`${operation} failed [${code}]: ${message}`);
+}
+
 function sendApiError(res, error, operation) {
-  console.error(`${operation} failed:`, error);
+  logDatabaseError(operation, error);
   return res.status(500).json({ error: "The request could not be completed." });
 }
 
@@ -66,9 +74,10 @@ function formatPhone(row) {
 app.get("/api/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
-    res.json({ status: "success", database: "Connected successfully" });
+    res.json({ status: "ok", database: "connected" });
   } catch (error) {
-    sendApiError(res, error, "Health check");
+    logDatabaseError("Health check", error);
+    res.status(503).json({ status: "error", database: "disconnected" });
   }
 });
 
@@ -177,15 +186,34 @@ app.get("/api/compare", async (req, res) => {
   }
 });
 
-const server = app.listen(PORT, HOST, () => {
-  console.log(`Smartphone Competitor Analysis listening on ${HOST}:${PORT}`);
-});
+let server;
 
-function shutdown() {
-  server.close(() => {
-    pool.end().finally(() => process.exit(0));
+async function startServer() {
+  try {
+    const schema = fs.readFileSync(path.join(__dirname, "..", "database", "schema.sql"), "utf8");
+    await pool.query(schema);
+    console.log("PostgreSQL schema is ready.");
+  } catch (error) {
+    logDatabaseError("Database initialization", error);
+    await pool.end();
+    process.exitCode = 1;
+    return;
+  }
+
+  server = app.listen(PORT, HOST, () => {
+    console.log(`Smartphone Competitor Analysis listening on ${HOST}:${PORT}`);
   });
 }
 
+function shutdown() {
+  const closePool = () => pool.end().finally(() => process.exit(0));
+  if (server) {
+    server.close(closePool);
+  } else {
+    closePool();
+  }
+}
+
+startServer();
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);

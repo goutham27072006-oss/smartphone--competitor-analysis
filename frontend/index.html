@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080e1c">
+    <title>SmartScope | Market Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand-logo">
+        <div class="logo-icon">S</div>
+        <div>
+            <h2>Smart<span>Scope</span></h2>
+            <small>MARKET INTELLIGENCE</small>
+        </div>
+    </div>
+
+    <p class="nav-heading">MAIN MENU</p>
+
+    <nav>
+        <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+        <a class="nav-link" href="#comparison"><span>⇄</span> Phone Comparison</a>
+        <a class="nav-link" href="#brands"><span>◈</span> Brand Analysis</a>
+        <a class="nav-link" href="#prices"><span>₹</span> Price Analysis</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="system-status">
+            <span class="status-dot" id="statusDot"></span>
+            <div>
+                <strong>System Status</strong>
+                <small id="sidebarStatus">Checking connection...</small>
+            </div>
+        </div>
+        <small class="sidebar-version">SMARTSCOPE · VERSION 2.0</small>
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">BUSINESS INTELLIGENCE / OVERVIEW</p>
+            <h1>Market Overview</h1>
+            <p class="subtitle">Your smartphone competitor intelligence at a glance.</p>
+        </div>
+
+        <div class="topbar-right">
+            <span class="live-label">
+                <span class="status-dot"></span> LIVE DATA
+            </span>
+            <div class="date-label" id="currentDate"></div>
+        </div>
+    </header>
+
+    <section id="overview">
+        <div class="section-heading">
+            <div>
+                <h2>Performance Overview</h2>
+                <p>Monitor your smartphone market performance.</p>
+            </div>
+            <button class="primary-btn" id="refreshBtn">↻ Refresh Data</button>
+        </div>
+
+        <div class="stats-grid">
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Total Smartphones</span>
+                    <span class="stat-icon blue">▣</span>
+                </div>
+                <strong id="totalPhones">--</strong>
+                <small>Devices in database</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Total Brands</span>
+                    <span class="stat-icon purple">◈</span>
+                </div>
+                <strong id="totalBrands">--</strong>
+                <small>Brands being monitored</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Average Price</span>
+                    <span class="stat-icon green">₹</span>
+                </div>
+                <strong id="averagePrice">--</strong>
+                <small>Average device price</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Database Status</span>
+                    <span class="stat-icon orange">⌁</span>
+                </div>
+                <strong class="status-text" id="dbStatus">Checking</strong>
+                <small id="dbMessage">Connecting to database</small>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="content-grid">
+
+        <article class="panel chart-panel" id="brands">
+            <div class="panel-heading">
+                <div>
+                    <h2>Brand Distribution</h2>
+                    <p>Brands available in your dataset</p>
+                </div>
+                <span class="tag">BRAND ANALYTICS</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="brandChart"></canvas>
+            </div>
+
+            <div id="brandList" class="brand-list"></div>
+        </article>
+
+        <article class="panel chart-panel" id="prices">
+            <div class="panel-heading">
+                <div>
+                    <h2>Smartphone Pricing</h2>
+                    <p>Compare device prices in Indian Rupees</p>
+                </div>
+                <span class="tag">PRICE ANALYTICS</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <p class="chart-note" id="priceNote">
+                Based on smartphone records from your database.
+            </p>
+        </article>
+
+    </section>
+
+    <section class="panel comparison-panel" id="comparison">
+        <div class="compare-box">
+    <div class="compare-title">
+        <div>
+            <h3>Compare Any Two Smartphones</h3>
+            <p>Select two devices to compare their specifications side by side.</p>
+        </div>
+    </div>
+
+    <div class="compare-controls">
+        <select id="comparePhone1" class="filter-input">
+            <option value="">Select first smartphone</option>
+        </select>
+
+        <span class="versus">VS</span>
+
+        <select id="comparePhone2" class="filter-input">
+            <option value="">Select second smartphone</option>
+        </select>
+
+        <button class="primary-btn" id="compareBtn">
+            Compare Phones
+        </button>
+    </div>
+
+    <div id="compareMessage" class="compare-message"></div>
+    <div id="compareResult" class="compare-result"></div>
+</div>
+
+        <div class="comparison-heading">
+            <div>
+                <span class="eyebrow">PRODUCT INTELLIGENCE</span>
+                <h2>Smartphone Comparison</h2>
+                <p>Explore and compare smartphone specifications.</p>
+            </div>
+            <span class="tag">LIVE DATABASE</span>
+        </div>
+
+        <div class="filter-bar">
+
+            <input
+                id="phoneSearch"
+                class="search-input"
+                type="search"
+                placeholder="⌕ Search phone or brand..."
+            >
+
+            <select id="brandFilter" class="filter-input">
+                <option value="">All Brands</option>
+            </select>
+
+            <select id="sortSelect" class="filter-input">
+                <option value="default">Default Order</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+                <option value="name">Name: A to Z</option>
+            </select>
+
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SMARTPHONE</th>
+                        <th>BRAND</th>
+                        <th>PRICE</th>
+                        <th>RAM</th>
+                        <th>STORAGE</th>
+                        <th>BATTERY</th>
+                        <th>CAMERA</th>
+                    </tr>
+                </thead>
+
+                <tbody id="phoneTable">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Loading smartphone data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span id="tableNote">Loading records...</span>
+            <span>Powered by SmartScope Analytics</span>
+        </div>
+
+    </section>
+
+    <footer>
+        <span>© 2026 SmartScope · Smartphone Competitor Analysis</span>
+        <span>Built with Flask · MySQL · JavaScript</span>
+    </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

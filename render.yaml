@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: smartphone-competitor-analysis
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartphone-competitor-analysis-db
+          property: connectionString
+
+databases:
+  - name: smartphone-competitor-analysis-db
+    plan: free
+    databaseName: smartphone_competitor_analysis
+    user: smartphone_competitor_analysis_user

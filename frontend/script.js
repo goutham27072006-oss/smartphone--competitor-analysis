@@ -1,5 +1,4 @@
-
-const API_BASE = "http://127.0.0.1:5001";
+const API_BASE = "";
 
 let phones = [];
 let brands = [];
@@ -43,12 +42,12 @@ async function checkDatabase() {
         showDatabaseStatus(
             data.status === "success",
             data.status === "success"
-                ? "MySQL connected successfully"
+                ? "PostgreSQL connected successfully"
                 : "Database connection failed"
         );
     } catch (error) {
         console.error("Database error:", error);
-        showDatabaseStatus(false, "Start Flask and check MySQL");
+        showDatabaseStatus(false, "Check the API and PostgreSQL connection");
     }
 }
 
@@ -72,9 +71,7 @@ async function loadPhones() {
             throw new Error("Invalid phone data received.");
         }
 
-        // Keep complete records, including IDs, for comparison.
         phones = data.phones;
-
         renderPhones(phones);
         updateAveragePrice(phones);
         drawPriceChart(phones);
@@ -340,8 +337,6 @@ function filterPhones() {
     renderPhones(filtered);
 }
 
-// TWO-PHONE COMPARISON
-
 function populateComparisonSelectors(deviceList) {
     ["comparePhone1", "comparePhone2"].forEach(id => {
         const select = document.getElementById(id);
@@ -416,7 +411,6 @@ function renderComparison(data) {
 
     getComparisonRows(phone1, phone2).forEach(([label, value1, value2, rule, suffix = ""]) => {
         const row = document.createElement("tr");
-
         const firstNumber = Number(value1);
         const secondNumber = Number(value2);
         let result = "—";
@@ -522,8 +516,6 @@ async function initializeDashboard() {
         loadPhones()
     ]);
 }
-
-// EVENTS
 
 document.getElementById("phoneSearch").addEventListener("input", filterPhones);
 document.getElementById("brandFilter").addEventListener("change", filterPhones);
